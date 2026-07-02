@@ -19,6 +19,9 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { isValidElement } from "react";
 import { CodeBlock } from "./code-block";
+import { translate, type MessageKey } from "@/lib/i18n";
+import { useLocaleStore } from "@/stores/localeStore";
+import { useI18n } from "@/hooks/use-i18n";
 
 export type ToolProps = ComponentProps<typeof Collapsible>;
 
@@ -36,16 +39,19 @@ export type ToolHeaderProps = {
   className?: string;
 };
 
+const STATUS_KEYS: Record<string, MessageKey> = {
+  "input-streaming": "chat.tool.pending",
+  "input-available": "chat.tool.running",
+  "approval-requested": "chat.tool.awaitingApproval",
+  "approval-responded": "chat.tool.responded",
+  "output-available": "chat.tool.completed",
+  "output-error": "chat.tool.error",
+  "output-denied": "chat.tool.denied",
+};
+
 const getStatusBadge = (status: ToolUIPart["state"]) => {
-  const labels: Record<string, string> = {
-    "input-streaming": "Pending",
-    "input-available": "Running",
-    "approval-requested": "Awaiting Approval",
-    "approval-responded": "Responded",
-    "output-available": "Completed",
-    "output-error": "Error",
-    "output-denied": "Denied",
-  };
+  const locale = useLocaleStore.getState().locale;
+  const labelKey = STATUS_KEYS[status];
 
   const icons: Record<string, ReactNode> = {
     "input-streaming": <CircleIcon className="size-4" />,
@@ -60,7 +66,7 @@ const getStatusBadge = (status: ToolUIPart["state"]) => {
   return (
     <Badge className="gap-1.5 rounded-full text-xs" variant="secondary">
       {icons[status]}
-      {labels[status]}
+      {labelKey ? translate(locale, labelKey) : status}
     </Badge>
   );
 };
@@ -106,16 +112,20 @@ export type ToolInputProps = ComponentProps<"div"> & {
   input: ToolUIPart["input"];
 };
 
-export const ToolInput = ({ className, input, ...props }: ToolInputProps) => (
+export const ToolInput = ({ className, input, ...props }: ToolInputProps) => {
+  const { t } = useI18n();
+
+  return (
   <div className={cn("space-y-2 overflow-hidden p-4", className)} {...props}>
     <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-      Parameters
+      {t("chat.tool.parameters")}
     </h4>
     <div className="rounded-md bg-muted/50">
       <CodeBlock code={JSON.stringify(input, null, 2)} language="json" />
     </div>
   </div>
-);
+  );
+};
 
 export type ToolOutputProps = ComponentProps<"div"> & {
   output: ToolUIPart["output"];
@@ -128,6 +138,8 @@ export const ToolOutput = ({
   errorText,
   ...props
 }: ToolOutputProps) => {
+  const { t } = useI18n();
+
   if (!(output || errorText)) {
     return null;
   }
@@ -145,7 +157,7 @@ export const ToolOutput = ({
   return (
     <div className={cn("space-y-2 p-4", className)} {...props}>
       <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-        {errorText ? "Error" : "Result"}
+        {errorText ? t("chat.tool.error") : t("chat.tool.result")}
       </h4>
       <div
         className={cn(

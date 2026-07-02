@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AuthBootstrap } from "@/components/auth-bootstrap";
+import { LocaleBootstrap } from "@/components/locale-bootstrap";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +36,8 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <AuthBootstrap />
+          <LocaleBootstrap />
           {children}
         </ThemeProvider>
       </body>

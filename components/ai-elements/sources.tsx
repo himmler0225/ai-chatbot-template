@@ -8,6 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import { BookIcon, ChevronDownIcon } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useI18n } from "@/hooks/use-i18n";
 
 export type SourcesProps = ComponentProps<"div">;
 
@@ -27,19 +28,23 @@ export const SourcesTrigger = ({
   count,
   children,
   ...props
-}: SourcesTriggerProps) => (
+}: SourcesTriggerProps) => {
+  const { t } = useI18n();
+
+  return (
   <CollapsibleTrigger
     className={cn("flex items-center gap-2", className)}
     {...props}
   >
     {children ?? (
       <>
-        <p className="font-medium">Used {count} sources</p>
+        <p className="font-medium">{t("chat.sourcesUsed", { count })}</p>
         <ChevronDownIcon className="h-4 w-4" />
       </>
     )}
   </CollapsibleTrigger>
-);
+  );
+};
 
 export type SourcesContentProps = ComponentProps<typeof CollapsibleContent>;
 

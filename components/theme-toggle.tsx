@@ -11,12 +11,13 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useI18n } from '@/hooks/use-i18n';
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const { t } = useI18n();
   const [mounted, setMounted] = React.useState(false);
 
-  // Avoid hydration mismatch
   React.useEffect(() => {
     setMounted(true);
   }, []);
@@ -28,6 +29,8 @@ export function ThemeToggle() {
       </Button>
     );
   }
+
+  const nextMode = theme === 'dark' ? t('theme.light') : t('theme.dark');
 
   return (
     <TooltipProvider>
@@ -43,14 +46,13 @@ export function ThemeToggle() {
             ) : (
               <MoonIcon className="h-5 w-5" />
             )}
-            <span className="sr-only">Toggle theme</span>
+            <span className="sr-only">{t('theme.toggle')}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          <p>Switch to {theme === 'dark' ? 'light' : 'dark'} mode</p>
+          <p>{t('theme.switchTo', { mode: nextMode })}</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
 }
-

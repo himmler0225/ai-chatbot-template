@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "admin": {
+    "groups": {
+      "models": ["AI_MODELS"],
+      "agent": ["AI_AGENT"],
+      "limits": ["RATE_LIMIT"],
+      "services": ["SERVICES"],
+      "miner": ["PROXY_POOLS"]
+    },
+    "standalone_keys": ["PROMPTS"],
+    "json_keys": [
+      "AI_AGENT",
+      "AI_MODELS",
+      "PROMPTS",
+      "PROXY_POOLS",
+      "RATE_LIMIT",
+      "SERVICES"
+    ],
+    "secret_keys": ["AI_MODELS", "PROXY_POOLS", "SERVICES"],
+    "long_text_keys": ["PROMPTS"],
+    "json_secret_paths": {
+      "SERVICES": [["ai_layer", "key"], ["data_miner", "key"], ["data_miner", "service_token"]]
+    }
+  }
+}
